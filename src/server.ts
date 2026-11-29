@@ -228,6 +228,16 @@ export function createMockSdp(opts: MockSdpOptions = {}): { server: Server; stor
       }
     }
 
+    // not part of the real api: lets a test or demo decide how payments end
+    if (method === 'POST' && path === '/__mock/settle') {
+      const body = await readJson(req);
+      const fail = Array.isArray(body['fail'])
+        ? new Set((body['fail'] as unknown[]).filter((v): v is string => typeof v === 'string'))
+        : new Set<string>();
+      const outcome = body['outcome'] === 'FAILED' ? 'FAILED' : 'SUCCESS';
+      return send(res, 200, store.settle({ fail, outcome }));
+    }
+
     if (method === 'GET' && path === '/payments') {
       const status = url.searchParams.get('status');
       const items = status ? store.payments.filter((p) => p.status === status) : store.payments;

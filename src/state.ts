@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 
 export type DisbursementStatus =
   | 'DRAFT'
@@ -110,6 +110,40 @@ export class Store {
     for (const p of this.payments) {
       if (p.disbursement.id === d.id) p.disbursement.status = status;
     }
+  }
+
+  // settles every pending payment, the way the stellar network would eventually
+  settle(opts: { fail?: ReadonlySet<string>; outcome?: 'SUCCESS' | 'FAILED' }): {
+    succeeded: number;
+    failed: number;
+  } {
+    const now = new Date().toISOString();
+    let succeeded = 0;
+    let failed = 0;
+
+    for (const p of this.payments) {
+      if (p.status !== 'PENDING') continue;
+      const fails =
+        (p.external_payment_id !== undefined && opts.fail?.has(p.external_payment_id)) ||
+        opts.outcome === 'FAILED';
+      p.status = fails ? 'FAILED' : 'SUCCESS';
+      p.updated_at = now;
+      if (fails) {
+        failed += 1;
+      } else {
+        p.stellar_transaction_id = randomBytes(32).toString('hex');
+        succeeded += 1;
+      }
+    }
+
+    for (const d of this.disbursements.values()) {
+      if (d.status !== 'STARTED') continue;
+      const open = this.payments.some(
+        (p) => p.disbursement.id === d.id && ['DRAFT', 'READY', 'PENDING', 'PAUSED'].includes(p.status),
+      );
+      if (!open) this.setStatus(d, 'COMPLETED');
+    }
+    return { succeeded, failed };
   }
 
   setPaymentStatuses(disbursementId: string, from: PaymentStatus, to: PaymentStatus): void {
