@@ -1,0 +1,31 @@
+{
+  "name": "mock-sdp",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A mock Stellar Disbursement Platform API and docker-compose recipe for developing Harambee offline",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@11.8.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/harambee-aid/mock-sdp.git"
+  },
+  "bugs": "https://github.com/harambee-aid/mock-sdp/issues",
+  "homepage": "https://github.com/harambee-aid/mock-sdp#readme",
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}
