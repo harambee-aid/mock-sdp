@@ -102,3 +102,15 @@ describe('POST /__mock/settle', () => {
     expect((await call('POST', '/__mock/settle', {}, false)).status).toBe(401);
   });
 });
+
+describe('GET /payments date filters', () => {
+  it('accepts a calendar date', async () => {
+    expect((await call('GET', '/payments?created_at_after=2026-12-01')).status).toBe(200);
+  });
+
+  it('rejects a full timestamp the way the real platform does', async () => {
+    const res = await call('GET', '/payments?created_at_after=2026-12-01T00:00:00.000Z');
+    expect(res.status).toBe(400);
+    expect(res.json.extras.created_at_after).toContain('YYYY-MM-DD');
+  });
+});

@@ -239,6 +239,15 @@ export function createMockSdp(opts: MockSdpOptions = {}): { server: Server; stor
     }
 
     if (method === 'GET' && path === '/payments') {
+      // the real platform only takes a calendar date in the created_at filters
+      for (const key of ['created_at_after', 'created_at_before']) {
+        const value = url.searchParams.get(key);
+        if (value !== null && !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+          throw new HttpError(400, 'request invalid', {
+            [key]: "invalid date format. valid format is 'YYYY-MM-DD'",
+          });
+        }
+      }
       const status = url.searchParams.get('status');
       const items = status ? store.payments.filter((p) => p.status === status) : store.payments;
       return send(res, 200, paginate(items, url));
