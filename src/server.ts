@@ -172,8 +172,8 @@ export function createMockSdp(opts: MockSdpOptions = {}): { server: Server; stor
           d.registration_contact_type,
           d.verification_field !== undefined,
         );
-        if (parsed.errors.length > 0) {
-          throw new HttpError(400, 'could not process file', { csv_errors: parsed.errors });
+        if (Object.keys(parsed.errors).length > 0) {
+          throw new HttpError(400, 'could not parse csv file', parsed.errors);
         }
 
         for (let i = store.payments.length - 1; i >= 0; i--) {

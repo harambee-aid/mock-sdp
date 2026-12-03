@@ -148,16 +148,16 @@ describe('instructions', () => {
 
     const noColumn = await upload(d.id, 'phone,id,amount\n+254712345678,1,5\n');
     expect(noColumn.status).toBe(400);
-    expect(((await noColumn.json()) as Json).extras.csv_errors[0]).toMatch(/verification/);
+    expect(((await noColumn.json()) as Json).extras.file).toMatch(/verification/);
 
     const bad = await upload(
       d.id,
       'phone,id,amount,verification\n,1,abc,1990-01-02\n+254712345678,1,5,1990-01-02\n',
     );
-    const errors = ((await bad.json()) as Json).extras.csv_errors as string[];
-    expect(errors).toContain('line 2: phone is empty');
-    expect(errors).toContain('line 2: amount "abc" is not a positive number');
-    expect(errors).toContain('line 3: id 1 is repeated');
+    const errors = ((await bad.json()) as Json).extras as Record<string, string>;
+    expect(errors['line 2 - phone']).toBe('phone cannot be empty');
+    expect(errors['line 2 - amount']).toBe('amount is not a positive number');
+    expect(errors['line 3 - id']).toBe('id is repeated');
 
     expect((await upload(d.id, CSV, 'people.txt')).status).toBe(400);
     expect((await call('GET', `/disbursements/${d.id}`)).json.status).toBe('DRAFT');
