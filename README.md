@@ -92,6 +92,10 @@ URL, so your `baseUrl` will look like `http://<tenant>.stellar.local`, not
 pnpm test
 ```
 
+## Contributing and safety
+
+Pull requests touching `.github/`, `.vscode/`, lockfiles, package scripts, or binaries need a maintainer's review. The safety check blocks risky changes for review; passing it does not replace reading the changes.
+
 ## License
 
 Apache-2.0
